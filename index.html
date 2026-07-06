@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shoping Zoe 🛒 | Tienda Online</title>
+    
+    <!-- Google Fonts: Roboto -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary-color: #007BFF; /* Confianza y acción */
+            --secondary-color: #28A745; /* Éxito y compra */
+            --bg-color: #F8F9FA; /* Fondo general, más suave que el blanco puro para contraste */
+            --card-bg: #FFFFFF; /* Blanco limpio para tarjetas */
+            --text-color: #343A40; /* Legibilidad */
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Navbar */
+        .navbar {
+            background-color: var(--primary-color) !important;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .navbar-brand {
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        /* Product Cards */
+        .product-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: none;
+            border-radius: 12px;
+            overflow: hidden;
+            height: 100%;
+            background-color: var(--card-bg);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.15);
+        }
+        .product-img-container {
+            height: 200px;
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: white;
+            border-bottom: 1px solid #eee;
+        }
+        .product-img {
+            max-height: 100%;
+            max-width: 100%;
+            object-fit: contain;
+            transition: transform 0.3s ease;
+        }
+        .product-card:hover .product-img {
+            transform: scale(1.05);
+        }
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .price-badge {
+            font-size: 1.25rem;
+            color: var(--secondary-color);
+            font-weight: 700;
+        }
+
+        /* Alerts Container */
+        #alert-container {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            z-index: 1050;
+            min-width: 300px;
+        }
+
+        /* Main Content */
+        main {
+            flex: 1;
+            padding-bottom: 3rem;
+        }
+
+        /* Modal Image */
+        #modalProductImage {
+            max-height: 300px;
+            object-fit: contain;
+        }
+
+        /* Footer Styles */
+        .custom-footer {
+            background-color: #1a1e21;
+            color: #fff;
+            padding: 3rem 0;
+            margin-top: auto;
+            border-top: 4px solid var(--primary-color);
+        }
+        .profile-img-container {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 4px solid var(--primary-color);
+            cursor: pointer;
+            margin: 0 auto 1rem auto;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            box-shadow: 0 0 15px rgba(0, 123, 255, 0.4);
+        }
+        .profile-img-container:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 25px rgba(0, 123, 255, 0.7);
+        }
+        .profile-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .social-icons a {
+            color: #adb5bd;
+            font-size: 2rem;
+            margin: 0 10px;
+            transition: color 0.3s ease, transform 0.3s ease;
+        }
+        .social-icons a:hover {
+            color: var(--primary-color);
+            transform: translateY(-5px);
+        }
+        .skills-badge {
+            background-color: rgba(255,255,255,0.1);
+            color: #fff;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            margin: 3px;
+            display: inline-block;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .skills-badge i {
+            margin-right: 5px;
+            color: var(--primary-color);
+        }
+        
+        /* Modal Profile Styles */
+        #profileModal .modal-content {
+            border: none;
+            border-radius: 15px;
+            overflow: hidden;
+        }
+        #profileModal .modal-header {
+            background: linear-gradient(135deg, var(--primary-color), #0056b3);
+            color: white;
+            border-bottom: none;
+        }
+        
+        /* Utils */
+        .btn-primary { background-color: var(--primary-color); border-color: var(--primary-color); }
+        .btn-success { background-color: var(--secondary-color); border-color: var(--secondary-color); }
+        .spinner-container { min-height: 50vh; display: flex; justify-content: center; align-items: center; }
+
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="#" onclick="renderProducts()">
+                <i class="fas fa-shopping-cart me-2"></i> Shoping Zoe
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+                <button class="btn btn-outline-light position-relative" onclick="openCartModal()">
+                    <i class="fas fa-shopping-bag"></i> Carrito
+                    <span id="cart-badge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                        0
+                    </span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Contenedor para alertas flotantes -->
+    <div id="alert-container"></div>
+
+    <!-- Contenido Principal (Productos) -->
+    <main class="container mt-4 pt-3">
+        <div class="row mb-4">
+            <div class="col-12 text-center">
+                <h2 class="fw-bold" style="color: var(--primary-color);">Nuestros Productos 🛍️</h2>
+                <p class="text-muted">Descubre las mejores ofertas del momento</p>
+            </div>
+        </div>
+        
+        <div id="products-grid" class="row g-4">
+            <!-- Loader -->
+            <div class="col-12 spinner-container" id="loading-spinner">
+                <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status">
+                    <span class="visually-hidden">Cargando...</span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal Detalles del Producto -->
+    <div class="modal fade" id="productModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header border-0">
+                    <h5 class="modal-title fw-bold" id="modalProductTitle">Detalles del Producto</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-6 text-center mb-3 mb-md-0 bg-white p-3 rounded" style="border: 1px solid #eee;">
+                            <img src="" id="modalProductImage" class="img-fluid" alt="Producto">
+                        </div>
+                        <div class="col-md-6">
+                            <span class="badge bg-secondary mb-2" id="modalProductCategory"></span>
+                            <h4 id="modalProductName" class="fw-bold mb-3"></h4>
+                            <div class="fs-3 fw-bold text-success mb-3">$<span id="modalProductPrice"></span></div>
+                            <p id="modalProductDesc" class="text-muted" style="max-height: 150px; overflow-y: auto;"></p>
+                            
+                            <div class="d-flex align-items-center mt-4">
+                                <label class="me-2 fw-bold">Cantidad:</label>
+                                <input type="number" id="modalProductQty" class="form-control text-center me-3" value="1" min="1" max="10" style="width: 80px;">
+                                <button id="modalAddToCartBtn" class="btn btn-primary flex-grow-1">
+                                    <i class="fas fa-cart-plus me-1"></i> Agregar al carrito 🛒
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Carrito y Checkout -->
+    <div class="modal fade" id="cartModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold" id="cartModalLabel">
+                        <i class="fas fa-shopping-cart"></i> Tu Carrito
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="cartModalBody">
+                    
+                    <!-- Vista del Carrito -->
+                    <div id="cartView">
+                        <div id="cartItemsList" class="mb-3">
+                            <!-- Items inyectados por JS -->
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center border-top pt-3">
+                            <h4 class="fw-bold mb-0">Total: $<span id="cartTotal">0.00</span></h4>
+                            <button class="btn btn-success" id="btnProceedToCheckout" onclick="showCheckoutView()">
+                                Ir a pagar 💳
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Vista de Pasarela de Pago -->
+                    <div id="checkoutView" style="display: none;">
+                        <button class="btn btn-sm btn-outline-secondary mb-3" onclick="showCartView()">
+                            <i class="fas fa-arrow-left"></i> Volver al carrito
+                        </button>
+                        <h5 class="fw-bold mb-3">Detalles de Pago</h5>
+                        <form id="checkoutForm" onsubmit="processPayment(event)">
+                            <div class="mb-3">
+                                <label class="form-label">Nombre Completo</label>
+                                <input type="text" class="form-control" id="cc-name" required placeholder="Juan Pérez">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Número de Tarjeta</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-credit-card"></i></span>
+                                    <input type="text" class="form-control" id="cc-number" required pattern="\d{16}" placeholder="1234 5678 9101 1121" maxlength="16" title="Debe contener 16 dígitos numéricos">
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-6 mb-3">
+                                    <label class="form-label">Vencimiento</label>
+                                    <input type="text" class="form-control" id="cc-exp" required placeholder="MM/YY" pattern="\d\d/\d\d" title="Formato MM/YY">
+                                </div>
+                                <div class="col-6 mb-3">
+                                    <label class="form-label">CVV</label>
+                                    <input type="password" class="form-control" id="cc-cvv" required pattern="\d{3,4}" placeholder="123" maxlength="4">
+                                </div>
+                            </div>
+                            <div class="d-grid mt-4">
+                                <button type="submit" class="btn btn-success btn-lg">
+                                    Pagar Ahora ✅ ($<span id="checkoutTotal"></span>)
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer Personalizado -->
+    <footer class="custom-footer text-center">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-md-8">
+                    <!-- Foto de perfil circular -->
+                    <div class="profile-img-container" onclick="openProfileModal()">
+                        <img src="ig.png" alt="Ing. Junior Fermin" class="profile-img" onerror="this.src='https://placehold.co/120x120/007BFF/ffffff?text=JP'">
+                    </div>
+                    
+                    <h4 class="fw-bold mb-1">Ing. Junior Fermin</h4>
+                    <p class="text-info mb-3">Estudiante universitario y desarrollador web</p>
+                    <p class="mb-4 text-light opacity-75">Apasionado por la IA, el análisis de datos y el diseño de sistemas educativos.</p>
+
+                    <!-- Habilidades -->
+                    <div class="mb-4">
+                        <span class="skills-badge"><i class="fas fa-database"></i> SQL</span>
+                        <span class="skills-badge"><i class="fas fa-chart-bar"></i> Power BI</span>
+                        <span class="skills-badge"><i class="fab fa-python"></i> Python</span>
+                        <span class="skills-badge"><i class="fas fa-mobile-alt"></i> .NET MAUI</span>
+                        <span class="skills-badge"><i class="fab fa-html5"></i> HTML</span>
+                        <span class="skills-badge"><i class="fab fa-css3-alt"></i> CSS</span>
+                        <span class="skills-badge"><i class="fab fa-js"></i> JavaScript</span>
+                        <span class="skills-badge"><i class="fab fa-react"></i> React</span>
+                        <span class="skills-badge"><i class="fab fa-php"></i> PHP</span>
+                        <span class="skills-badge"><i class="fas fa-code"></i> C#</span>
+                        <span class="skills-badge"><i class="fab fa-laravel"></i> Laravel</span>
+                        <span class="skills-badge"><i class="fas fa-file-excel"></i> Excel</span>
+                        <span class="skills-badge"><i class="fab fa-android"></i> Android ADB</span>
+                        <span class="skills-badge"><i class="fas fa-project-diagram"></i> Grafos/Optimización</span>
+                        <span class="skills-badge"><i class="fas fa-robot"></i> IA (Gemini, ChatGPT, Claude, etc.)</span>
+                    </div>
+
+                    <!-- Redes Sociales -->
+                    <div class="social-icons mb-4">
+                        <a href="#" title="YouTube"><i class="fab fa-youtube"></i></a>
+                        <a href="#" title="LinkedIn"><i class="fab fa-linkedin"></i></a>
+                        <a href="#" title="GitHub"><i class="fab fa-github"></i></a>
+                        <a href="#" title="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+                        <a href="#" title="Instagram"><i class="fab fa-instagram"></i></a>
+                        <a href="#" title="Facebook"><i class="fab fa-facebook"></i></a>
+                        <a href="#" title="X (Twitter)"><i class="fab fa-x-twitter"></i></a>
+                    </div>
+                    
+                    <div class="mt-4 pt-3 border-top border-secondary">
+                        <p class="mb-0" style="color: var(--primary-color); font-weight: 500;">
+                            <i class="fas fa-laptop-code"></i> Creado por Ing. Junior Fermin &copy; 2026
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modal Perfil (Se abre al clickear la foto del footer) -->
+    <div class="modal fade" id="profileModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header d-flex flex-column align-items-center pt-4 pb-3">
+                    <button type="button" class="btn-close position-absolute top-0 end-0 m-3 btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <img src="ig.png" alt="Juancito Peña" style="width: 100px; height: 100px; border-radius: 50%; border: 3px solid white; object-fit: cover;" onerror="this.src='https://placehold.co/100x100/ffffff/007BFF?text=JP'">
+                    <h4 class="mt-3 mb-0 fw-bold">Ing. Junior Fermin</h4>
+                    <span class="text-light opacity-75">Desarrollador Web Full Stack</span>
+                </div>
+                <div class="modal-body text-center p-4">
+                    <p class="text-muted mb-4">
+                        "Apasionado por la Inteligencia Artificial, el análisis avanzado de datos y la creación de soluciones digitales que transforman la educación tecnológica."
+                    </p>
+                    <hr>
+                    <h6 class="fw-bold mb-3 text-start">Tecnologías Destacadas:</h6>
+                    <div class="text-start">
+                        <span class="badge bg-primary m-1">Desarrollo Web</span>
+                        <span class="badge bg-success m-1">Bases de Datos</span>
+                        <span class="badge bg-warning text-dark m-1">Análisis de Datos</span>
+                        <span class="badge bg-danger m-1">Inteligencia Artificial</span>
+                        <span class="badge bg-info text-dark m-1">Móvil (.NET MAUI)</span>
+                    </div>
+                    <div class="d-grid gap-2 mt-4">
+                        <a href="#" class="btn btn-outline-primary" data-bs-dismiss="modal">Cerrar Perfil</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts: Bootstrap JS y jsPDF -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <script>
+        const API_URL = 'https://fakestoreapi.com/products';
+        let productsData = [];
+        // Cargar carrito desde LocalStorage o array vacío
+        let cart = JSON.parse(localStorage.getItem('shopmaster_cart')) || [];
+        
+        // Modals Instances
+        let productModalInst;
+        let cartModalInst;
+        let profileModalInst;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            productModalInst = new bootstrap.Modal(document.getElementById('productModal'));
+            cartModalInst = new bootstrap.Modal(document.getElementById('cartModal'));
+            profileModalInst = new bootstrap.Modal(document.getElementById('profileModal'));
+            
+            fetchProducts();
+            updateCartBadge();
+        });
+
+        // ==================== API Y PRODUCTOS ====================
+        async function fetchProducts() {
+            try {
+                const response = await fetch(API_URL);
+                if (!response.ok) throw new Error('Error de red');
+                productsData = await response.json();
+                renderProducts();
+            } catch (error) {
+                console.error("Error obteniendo productos:", error);
+                document.getElementById('products-grid').innerHTML = `
+                    <div class="col-12 text-center text-danger mt-5">
+                        <i class="fas fa-exclamation-triangle fa-3x mb-3"></i>
+                        <h4>Error al cargar los productos</h4>
+                        <p>Por favor intenta recargar la página.</p>
+                    </div>`;
+            }
+        }
+
+        function renderProducts() {
+            const grid = document.getElementById('products-grid');
+            grid.innerHTML = ''; // Limpiar loader
+
+            productsData.forEach(product => {
+                const col = document.createElement('div');
+                col.className = 'col-sm-6 col-md-4 col-lg-3';
+                
+                col.innerHTML = `
+                    <div class="card product-card h-100">
+                        <div class="product-img-container">
+                            <img src="${product.image}" class="product-img" alt="${product.title}">
+                        </div>
+                        <div class="card-body d-flex flex-column">
+                            <span class="text-muted small mb-1 text-uppercase">${product.category}</span>
+                            <h5 class="card-title mb-2" title="${product.title}">${product.title}</h5>
+                            <div class="mt-auto d-flex justify-content-between align-items-center">
+                                <span class="price-badge">$${product.price.toFixed(2)}</span>
+                                <button class="btn btn-outline-primary btn-sm" onclick="openProductModal(${product.id})">
+                                    Ver más <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(col);
+            });
+        }
+
+        // ==================== UI & MODALS ====================
+        function openProductModal(id) {
+            const product = productsData.find(p => p.id === id);
+            if (!product) return;
+
+            document.getElementById('modalProductImage').src = product.image;
+            document.getElementById('modalProductCategory').textContent = product.category;
+            document.getElementById('modalProductName').textContent = product.title;
+            document.getElementById('modalProductPrice').textContent = product.price.toFixed(2);
+            document.getElementById('modalProductDesc').textContent = product.description;
+            document.getElementById('modalProductQty').value = 1;
+
+            const btnAdd = document.getElementById('modalAddToCartBtn');
+            // Limpiar eventos anteriores
+            btnAdd.replaceWith(btnAdd.cloneNode(true));
+            document.getElementById('modalAddToCartBtn').addEventListener('click', () => {
+                const qty = parseInt(document.getElementById('modalProductQty').value) || 1;
+                addToCart(product, qty);
+                productModalInst.hide();
+            });
+
+            productModalInst.show();
+        }
+
+        function openProfileModal() {
+            profileModalInst.show();
+        }
+
+        function showAlert(message, type = 'success') {
+            const alertContainer = document.getElementById('alert-container');
+            const alertEl = document.createElement('div');
+            alertEl.className = `alert alert-${type} alert-dismissible fade show shadow-sm`;
+            alertEl.role = 'alert';
+            alertEl.innerHTML = `
+                ${type === 'success' ? '✅' : '⚠️'} ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            `;
+            alertContainer.appendChild(alertEl);
+            
+            // Auto cerrar después de 3 segundos
+            setTimeout(() => {
+                alertEl.classList.remove('show');
+                setTimeout(() => alertEl.remove(), 150);
+            }, 3000);
+        }
+
+        // ==================== CARRITO DE COMPRAS ====================
+        function addToCart(product, quantity) {
+            const existingItem = cart.find(item => item.id === product.id);
+            
+            if (existingItem) {
+                existingItem.quantity += quantity;
+            } else {
+                cart.push({
+                    id: product.id,
+                    title: product.title,
+                    price: product.price,
+                    image: product.image,
+                    quantity: quantity
+                });
+            }
+            
+            saveCart();
+            updateCartBadge();
+            showAlert(`Se agregó ${quantity} "${product.title.substring(0,20)}..." al carrito.`);
+        }
+
+        function saveCart() {
+            localStorage.setItem('shopmaster_cart', JSON.stringify(cart));
+        }
+
+        function updateCartBadge() {
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            document.getElementById('cart-badge').textContent = totalItems;
+        }
+
+        function openCartModal() {
+            showCartView(); // Reset view a la lista
+            renderCartList();
+            cartModalInst.show();
+        }
+
+        function renderCartList() {
+            const cartList = document.getElementById('cartItemsList');
+            const btnCheckout = document.getElementById('btnProceedToCheckout');
+            let total = 0;
+            cartList.innerHTML = '';
+
+            if (cart.length === 0) {
+                cartList.innerHTML = `<div class="text-center py-4 text-muted"><i class="fas fa-box-open fa-3x mb-2"></i><br>Tu carrito está vacío.</div>`;
+                btnCheckout.disabled = true;
+                document.getElementById('cartTotal').textContent = "0.00";
+                return;
+            }
+
+            btnCheckout.disabled = false;
+            
+            cart.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                total += itemTotal;
+                
+                cartList.innerHTML += `
+                    <div class="d-flex align-items-center mb-3 pb-3 border-bottom">
+                        <img src="${item.image}" style="width: 50px; height: 50px; object-fit: contain;" class="me-3 border rounded p-1 bg-white">
+                        <div class="flex-grow-1">
+                            <h6 class="mb-0 text-truncate" style="max-width: 250px;">${item.title}</h6>
+                            <small class="text-muted">$${item.price.toFixed(2)} c/u</small>
+                        </div>
+                        <div class="d-flex align-items-center mx-3">
+                            <button class="btn btn-sm btn-outline-secondary px-2 py-0" onclick="changeQty(${item.id}, -1)">-</button>
+                            <span class="mx-2 fw-bold">${item.quantity}</span>
+                            <button class="btn btn-sm btn-outline-secondary px-2 py-0" onclick="changeQty(${item.id}, 1)">+</button>
+                        </div>
+                        <div class="fw-bold me-3" style="width: 80px; text-align: right;">
+                            $${itemTotal.toFixed(2)}
+                        </div>
+                        <button class="btn btn-sm btn-outline-danger" onclick="removeFromCart(${item.id})" title="Eliminar">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                `;
+            });
+
+            document.getElementById('cartTotal').textContent = total.toFixed(2);
+            document.getElementById('checkoutTotal').textContent = total.toFixed(2);
+        }
+
+        function changeQty(id, delta) {
+            const item = cart.find(i => i.id === id);
+            if (item) {
+                item.quantity += delta;
+                if (item.quantity <= 0) {
+                    removeFromCart(id);
+                } else {
+                    saveCart();
+                    updateCartBadge();
+                    renderCartList();
+                }
+            }
+        }
+
+        function removeFromCart(id) {
+            cart = cart.filter(item => item.id !== id);
+            saveCart();
+            updateCartBadge();
+            renderCartList();
+        }
+
+        function showCheckoutView() {
+            document.getElementById('cartView').style.display = 'none';
+            document.getElementById('checkoutView').style.display = 'block';
+            document.getElementById('cartModalLabel').innerHTML = '<i class="fas fa-lock text-success"></i> Pago Seguro';
+        }
+
+        function showCartView() {
+            document.getElementById('checkoutView').style.display = 'none';
+            document.getElementById('cartView').style.display = 'block';
+            document.getElementById('cartModalLabel').innerHTML = '<i class="fas fa-shopping-cart"></i> Tu Carrito';
+        }
+
+        // ==================== CHECKOUT & PDF TICKET ====================
+        function processPayment(e) {
+            e.preventDefault(); // Evitar envío del form
+            
+            const clientName = document.getElementById('cc-name').value.trim();
+            
+            // Simulación de carga y éxito
+            const btnSubmit = document.querySelector('#checkoutForm button[type="submit"]');
+            const originalText = btnSubmit.innerHTML;
+            btnSubmit.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Procesando...';
+            btnSubmit.disabled = true;
+
+            setTimeout(() => {
+                // Restaurar UI
+                btnSubmit.innerHTML = originalText;
+                btnSubmit.disabled = false;
+                
+                // Generar PDF
+                generatePDFReceipt(clientName);
+                
+                // Limpiar carrito
+                cart = [];
+                saveCart();
+                updateCartBadge();
+                document.getElementById('checkoutForm').reset();
+                cartModalInst.hide();
+                
+                showAlert('¡Pago exitoso! Su recibo ha sido descargado.', 'success');
+            }, 1500);
+        }
+
+        function generatePDFReceipt(clientName) {
+            const { jsPDF } = window.jspdf;
+            
+            // Formato de recibo térmico (aprox 80mm ancho, largo dinámico o fijo)
+            // 80mm de ancho = ~3.15 pulgadas.
+            const doc = new jsPDF({
+                orientation: 'portrait',
+                unit: 'mm',
+                format: [80, 297] // Ancho 80mm, Alto carta (se puede ajustar luego)
+            });
+
+            // Configurar tipografía monoespaciada para estilo de recibo
+            doc.setFont("courier", "normal");
+            
+            let y = 10;
+            const leftMargin = 5;
+            const maxW = 70; // 80 - margin*2
+
+            // Funciones helper
+            const centerText = (text, yPos) => {
+                const textWidth = doc.getStringUnitWidth(text) * doc.internal.getFontSize() / doc.internal.scaleFactor;
+                const x = (80 - textWidth) / 2;
+                doc.text(text, x, yPos);
+            };
+            
+            const addLine = () => {
+                doc.text("--------------------------------", leftMargin, y);
+                y += 5;
+            };
+
+            // ---- CABECERA TICKET ----
+            doc.setFontSize(14);
+            doc.setFont("courier", "bold");
+            centerText("SHOPMASTER", y);
+            y += 6;
+            
+            doc.setFontSize(10);
+            doc.setFont("courier", "normal");
+            centerText("Ticket de Venta", y);
+            y += 8;
+
+            // Datos 
+            doc.text(`Fecha: ${new Date().toLocaleDateString()} ${new Date().toLocaleTimeString()}`, leftMargin, y);
+            y += 5;
+            doc.text(`Cliente: ${clientName.substring(0, 18)}`, leftMargin, y);
+            y += 6;
+            
+            addLine();
+            
+            // ---- LISTA DE PRODUCTOS ----
+            doc.text("CANT DESCRIPCION        TOTAL", leftMargin, y);
+            y += 5;
+            addLine();
+
+            let totalCompra = 0;
+
+            cart.forEach(item => {
+                // Truncar titulo a 15 chars
+                let title = item.title.substring(0, 15);
+                let qty = item.quantity.toString().padEnd(4, ' ');
+                let priceTotal = (item.quantity * item.price).toFixed(2);
+                let priceStr = `$${priceTotal}`.padStart(10, ' ');
+                
+                // Formatear línea: "1    Producto...       $10.00"
+                // Acomodado a monoespacio
+                let lineText = `${qty} ${title.padEnd(16, ' ')} ${priceStr}`;
+                doc.text(lineText, leftMargin, y);
+                
+                totalCompra += (item.quantity * item.price);
+                y += 6;
+                
+                // Si el ticket se hace muy largo, agregar página (raro en térmico pero seguro)
+                if(y > 280) {
+                    doc.addPage();
+                    y = 10;
+                }
+            });
+
+            addLine();
+            
+            // ---- TOTALES ----
+            doc.setFont("courier", "bold");
+            doc.setFontSize(12);
+            let totalTxt = `TOTAL: $${totalCompra.toFixed(2)}`;
+            // Alinear total a la derecha
+            const totalWidth = doc.getStringUnitWidth(totalTxt) * doc.internal.getFontSize() / doc.internal.scaleFactor;
+            doc.text(totalTxt, 75 - totalWidth, y);
+            y += 10;
+            
+            doc.setFontSize(9);
+            doc.setFont("courier", "normal");
+            centerText("*** GRACIAS POR SU COMPRA ***", y);
+            y += 5;
+            centerText("www.shopmaster.com", y);
+
+            // Descargar PDF
+            doc.save('ticket_shopmaster.pdf');
+        }
+
+    </script>
+</body>
+</html>
